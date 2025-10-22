@@ -1,65 +1,136 @@
-import Image from "next/image";
+"use client"
+import TestMap from "@/comp/TestMap";
+import { useState } from "react";
+
+const SAMPLE_LOCATIONS = [
+  {
+    id: "1",
+    name: "Colombo",
+    lat: 6.9271,
+    lng: 79.8612,
+    image:
+      "https://upload.wikimedia.org/wikipedia/commons/3/3a/Colombo_skyline.jpg",
+  },
+  {
+    id: "2",
+    name: "Kandy",
+    lat: 7.2906,
+    lng: 80.6337,
+    image: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Kandy_Lake.jpg",
+  },
+  {
+    id: "3",
+    name: "Dambulla",
+    lat: 7.8731,
+    lng: 80.7718,
+    image:
+      "https://upload.wikimedia.org/wikipedia/commons/7/70/Dambulla_Cave_Temple_02.jpg",
+  },
+  {
+    id: "4",
+    name: "Trincomalee",
+    lat: 8.5775,
+    lng: 81.2347,
+    image:
+      "https://upload.wikimedia.org/wikipedia/commons/5/59/Trincomalee_Beach.jpg",
+  },
+];
 
 export default function Home() {
+  const [returnToStart, setReturnToStart] = useState(false);
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="p-5 max-w-7xl mx-auto">
+      <div className="mb-6">
+        <h1 className="text-3xl font-bold text-gray-800 mb-2">
+          📸 Trip Route Map
+        </h1>
+        <p className="text-gray-600">
+          Explore the journey through these beautiful locations in Sri Lanka
+        </p>
+
+        {/* Return to Start Toggle */}
+        <div className="mt-4 flex items-center gap-3 p-4 bg-white rounded-lg shadow-sm border border-gray-200">
+          <label className="flex items-center cursor-pointer">
+            <div className="relative">
+              <input
+                type="checkbox"
+                className="sr-only"
+                checked={returnToStart}
+                onChange={(e) => setReturnToStart(e.target.checked)}
+              />
+              <div
+                className={`block w-14 h-8 rounded-full transition-colors duration-200 ${
+                  returnToStart ? "bg-red-500" : "bg-gray-300"
+                }`}
+              ></div>
+              <div
+                className={`absolute left-1 top-1 bg-white w-6 h-6 rounded-full transition-transform duration-200 ${
+                  returnToStart ? "transform translate-x-6" : ""
+                }`}
+              ></div>
+            </div>
+            <div className="ml-3 text-gray-700 font-medium">
+              Return to Start Point
+            </div>
+          </label>
+
+          {/* Legend */}
+          <div className="ml-6 flex items-center gap-4 text-sm">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-1 bg-blue-500 rounded"></div>
+              <span>Forward Journey</span>
+            </div>
+            {returnToStart && (
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-1 bg-red-500 rounded border border-red-300 border-dashed"></div>
+                <span>Return Journey</span>
+              </div>
+            )}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+      </div>
+
+      <div className="bg-white rounded-2xl shadow-sm p-1">
+        <TestMap locations={SAMPLE_LOCATIONS} returnToStart={returnToStart} />
+      </div>
+
+      {/* Locations Summary */}
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {SAMPLE_LOCATIONS.map((location, index) => (
+          <div
+            key={location.id}
+            className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-200 relative"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+            {/* Location Badge */}
+            <div
+              className={`absolute top-2 right-2 text-white text-xs font-bold px-2 py-1 rounded-full z-10 ${
+                index === 0
+                  ? "bg-green-500"
+                  : index === SAMPLE_LOCATIONS.length - 1
+                  ? "bg-red-500"
+                  : "bg-blue-500"
+              }`}
+            >
+              {index === 0
+                ? "START"
+                : index === SAMPLE_LOCATIONS.length - 1
+                ? "END"
+                : `STOP ${index + 1}`}
+            </div>
+
+            <img
+              src={location.image}
+              alt={location.name}
+              className="w-full h-32 object-cover"
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <div className="p-3">
+              <h3 className="font-semibold text-gray-800">{location.name}</h3>
+              <p className="text-xs text-gray-500 mt-1">ID: {location.id}</p>
+            </div>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
