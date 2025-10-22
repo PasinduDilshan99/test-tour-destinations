@@ -1,38 +1,128 @@
-"use client"
+"use client";
 import TestMap from "@/comp/TestMap";
 import { useState } from "react";
 
-const SAMPLE_LOCATIONS = [
+export interface Image {
+  id: string;
+  url: string;
+  name: string;
+  description?: string;
+}
+
+export interface Location {
+  id: string;
+  name: string;
+  lat: number;
+  lng: number;
+  description?: string;
+  images: Image[];
+}
+
+interface TestMapProps {
+  locations: Location[];
+  returnToStart?: boolean;
+}
+
+const SAMPLE_LOCATIONS: Location[] = [
   {
     id: "1",
-    name: "Colombo",
+    name: "Colombo City Center",
     lat: 6.9271,
     lng: 79.8612,
-    image:
-      "https://upload.wikimedia.org/wikipedia/commons/3/3a/Colombo_skyline.jpg",
+    description:
+      "The bustling commercial capital of Sri Lanka, known for its vibrant city life, historical landmarks, and beautiful coastline.",
+    images: [
+      {
+        id: "colombo-1",
+        url: "https://upload.wikimedia.org/wikipedia/commons/3/3a/Colombo_skyline.jpg",
+        name: "Colombo Skyline",
+        description: "Modern skyline of Colombo city",
+      },
+      {
+        id: "colombo-2",
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d2/Gangaramaya_Temple_%2839314131475%29.jpg/800px-Gangaramaya_Temple_%2839314131475%29.jpg",
+        name: "Gangaramaya Temple",
+        description: "Famous Buddhist temple in Colombo",
+      },
+      {
+        id: "colombo-3",
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5c/Galle_Face_Green.jpg/800px-Galle_Face_Green.jpg",
+        name: "Galle Face Green",
+        description: "Urban park overlooking the Indian Ocean",
+      },
+    ],
   },
   {
     id: "2",
-    name: "Kandy",
+    name: "Kandy Lake View",
     lat: 7.2906,
     lng: 80.6337,
-    image: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Kandy_Lake.jpg",
+    description:
+      "Sacred city surrounded by mountains, home to the Temple of the Sacred Tooth Relic and beautiful Kandy Lake.",
+    images: [
+      {
+        id: "kandy-1",
+        url: "https://upload.wikimedia.org/wikipedia/commons/1/1e/Kandy_Lake.jpg",
+        name: "Kandy Lake",
+        description: "Serene lake in the heart of Kandy",
+      },
+      {
+        id: "kandy-2",
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e7/Dalada_Maligawa%2C_Kandy%2C_Sri_Lanka.jpg/800px-Dalada_Maligawa%2C_Kandy%2C_Sri_Lanka.jpg",
+        name: "Temple of the Sacred Tooth",
+        description: "UNESCO World Heritage Site",
+      },
+    ],
   },
   {
     id: "3",
-    name: "Dambulla",
+    name: "Dambulla Cave Temple",
     lat: 7.8731,
     lng: 80.7718,
-    image:
-      "https://upload.wikimedia.org/wikipedia/commons/7/70/Dambulla_Cave_Temple_02.jpg",
+    description:
+      "Magnificent rock temple complex with ancient Buddhist murals and statues, a UNESCO World Heritage site.",
+    images: [
+      {
+        id: "dambulla-1",
+        url: "https://upload.wikimedia.org/wikipedia/commons/7/70/Dambulla_Cave_Temple_02.jpg",
+        name: "Golden Temple",
+        description: "The iconic golden Buddha statue",
+      },
+      {
+        id: "dambulla-2",
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Dambulla_cave_temple_%28Sri_Lanka%29_11.jpg/800px-Dambulla_cave_temple_%28Sri_Lanka%29_11.jpg",
+        name: "Cave Interior",
+        description: "Ancient Buddhist murals inside the caves",
+      },
+      {
+        id: "dambulla-3",
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Dambulla_view.jpg/800px-Dambulla_view.jpg",
+        name: "Panoramic View",
+        description: "Breathtaking view from the temple complex",
+      },
+    ],
   },
   {
     id: "4",
-    name: "Trincomalee",
+    name: "Trincomalee Beach",
     lat: 8.5775,
     lng: 81.2347,
-    image:
-      "https://upload.wikimedia.org/wikipedia/commons/5/59/Trincomalee_Beach.jpg",
+    description:
+      "Pristine natural harbor with beautiful beaches, coral reefs, and rich historical significance.",
+    images: [
+      {
+        id: "trinco-1",
+        url: "https://upload.wikimedia.org/wikipedia/commons/5/59/Trincomalee_Beach.jpg",
+        name: "Nilaveli Beach",
+        description: "One of the most beautiful beaches in Sri Lanka",
+      },
+      {
+        id: "trinco-2",
+        url: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Koneswaram_Temple%2C_Trincomalee%2C_Sri_Lanka.jpg/800px-Koneswaram_Temple%2C_Trincomalee%2C_Sri_Lanka.jpg",
+        name: "Koneswaram Temple",
+        description: "Ancient Hindu temple on Swami Rock",
+      },
+    ],
   },
 ];
 
@@ -43,10 +133,10 @@ export default function Home() {
     <div className="p-5 max-w-7xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-800 mb-2">
-          📸 Trip Route Map
+          🗺️ Advanced Trip Planner
         </h1>
         <p className="text-gray-600">
-          Explore the journey through these beautiful locations in Sri Lanka
+          Explore destinations with detailed information and image galleries
         </p>
 
         {/* Return to Start Toggle */}
@@ -71,7 +161,7 @@ export default function Home() {
               ></div>
             </div>
             <div className="ml-3 text-gray-700 font-medium">
-              Return to Start Point
+              Include Return Journey
             </div>
           </label>
 
@@ -95,42 +185,44 @@ export default function Home() {
         <TestMap locations={SAMPLE_LOCATIONS} returnToStart={returnToStart} />
       </div>
 
-      {/* Locations Summary */}
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {SAMPLE_LOCATIONS.map((location, index) => (
-          <div
-            key={location.id}
-            className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-200 relative"
-          >
-            {/* Location Badge */}
-            <div
-              className={`absolute top-2 right-2 text-white text-xs font-bold px-2 py-1 rounded-full z-10 ${
-                index === 0
-                  ? "bg-green-500"
-                  : index === SAMPLE_LOCATIONS.length - 1
-                  ? "bg-red-500"
-                  : "bg-blue-500"
-              }`}
+      {/* 
+        Trip Destinations Section - Uncomment to show destination cards below the map
+        This section provides a summary of all locations in the trip with their details
+        
+      <div className="mt-8">
+        <h2 className="text-2xl font-bold text-gray-800 mb-4">Trip Destinations</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          {SAMPLE_LOCATIONS.map((location, index) => (
+            <div 
+              key={location.id}
+              className="bg-white rounded-lg shadow-sm border border-gray-100 overflow-hidden hover:shadow-md transition-shadow duration-200 relative group"
             >
-              {index === 0
-                ? "START"
-                : index === SAMPLE_LOCATIONS.length - 1
-                ? "END"
-                : `STOP ${index + 1}`}
+              <div className={`absolute top-2 right-2 text-white text-xs font-bold px-2 py-1 rounded-full z-10 ${
+                index === 0 ? 'bg-green-500' : 
+                index === SAMPLE_LOCATIONS.length - 1 ? 'bg-red-500' : 
+                'bg-blue-500'
+              }`}>
+                {index === 0 ? 'START' : index === SAMPLE_LOCATIONS.length - 1 ? 'END' : `STOP ${index + 1}`}
+              </div>
+              
+              <img 
+                src={location.images[0].url} 
+                alt={location.name}
+                className="w-full h-32 object-cover group-hover:scale-105 transition-transform duration-200"
+              />
+              <div className="p-3">
+                <h3 className="font-semibold text-gray-800">{location.name}</h3>
+                <p className="text-xs text-gray-500 mt-1 line-clamp-2">{location.description}</p>
+                <div className="flex items-center justify-between mt-2">
+                  <span className="text-xs text-gray-500">{location.images.length} images</span>
+                  <span className="text-xs text-gray-400">ID: {location.id}</span>
+                </div>
+              </div>
             </div>
-
-            <img
-              src={location.image}
-              alt={location.name}
-              className="w-full h-32 object-cover"
-            />
-            <div className="p-3">
-              <h3 className="font-semibold text-gray-800">{location.name}</h3>
-              <p className="text-xs text-gray-500 mt-1">ID: {location.id}</p>
-            </div>
-          </div>
-        ))}
+          ))}
+        </div>
       </div>
+      */}
     </div>
   );
 }
